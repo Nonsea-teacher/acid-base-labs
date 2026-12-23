@@ -165,7 +165,7 @@ const Art = (() => {
     const row = (ids, x0, x1, yy, sc, wt) => { const s = ids.reduce((a, k) => a + (wt[k] || 1), 0); let x = x0; for (const k of ids) { const w = (x1 - x0) * (wt[k] || 1) / s; at[k] = { x: x + w / 2, y: yy, sc, w }; x += w; } };
     if (tall) {
       const m = (U - 1000) / 2, g = clamp((av - 1250) * .13, 14, 96), y1 = T + g + 172, y2 = y1 + PT + g + 164, room = y - y2 - PT, r = Math.min(U - 20, 1240), l = (U - r) / 2; shelves.push([14, U - 28, y1], [14, U - 28, y2]);
-      row(['hcl', 'naoh', 'pp', 'mo', 'ay', 'h2o'], l, U - l, y1, .72, { hcl: .78, naoh: .9, pp: 1.2, mo: 1.18, ay: 1.24, h2o: .86 }); row(['f1', 'f2', 'f3', 'ba', 'bb', 'cyl'], l + 10, U - l - 10, y2, .65, { f1: .94, f2: .94, f3: .94, ba: 1.16, bb: 1.16, cyl: 1.3 });
+      row(['hcl', 'naoh', 'pp', 'mo', 'ay', 'h2o'], l, U - l, y1, .72, { hcl: .78, naoh: .9, pp: 1.2, mo: 1.18, ay: 1.24, h2o: .86 }); row(['f1', 'f2', 'f3', 'ba', 'bb', 'cyl'], l + 10, U - l - 10, y2, .62, { f1: .99, f2: .99, f3: .99, ba: 1.13, bb: 1.13, cyl: 1.25 });
       const s = clamp((room - 34) / 1010, .64, .9), p = clamp((room - 290) / 540, .6, .86); at.bur = { x: m + 975 - 192 * s, y, sc: s, w: 200 }; at.pip = { x: m + 92, y: y - 14, sc: p, w: 130 }; at.sink = { x: m + 232, y, sc: .74, w: 140 }; at.ppe = { x: m + 142, y: y2 + PT + 62 + 250 * .66, sc: .66, w: 230 };
       return { W, H, z, U, V, T, y, sx: U / 2, at, shelves, lamp: y2 + PT, tall, big: Math.min(W, H) >= 620 };
     }
