@@ -40,7 +40,7 @@ function list(d) {
   const h = d.labs.map((l, i) => { const t = `<span><b lang="en">${esc(l.title)}</b><em>${l.open ? esc(l.desc).split(' ').reduce((a, w) => { const z = a.length - 1; if (z >= 0 && (a[z] + w).length < 13) a[z] += ' ' + w; else a.push(w); return a; }, []).map(w => `<span class="nw">${w}</span>`).join(' ') : 'ยังไม่เปิด รอครูเปิดในคาบเรียน'}</em></span>`; return `<li>${l.open ? `<a class="lab" style="--c:${COL[i % 6]}" href="${l.id}/index.html?v=${d.version}"><img src="img/${l.id}.jpg" alt="" width="640" height="360">${t}</a>` : `<div class="lab shut">${t}</div>`}</li>`; }).join('');
   if (h !== was) document.getElementById('list').innerHTML = was = h;
 }
-list({"labs": [{"id": "salt", "title": "Salt Lab", "desc": "สารละลายเกลือเป็นกรด กลาง หรือเบส", "open": true}, {"id": "ph-meter", "title": "pH Meter Lab", "desc": "ปรับเทียบ ล้างหัววัด แล้ววัด pH", "open": true}, {"id": "titration", "title": "Titration Lab", "desc": "หาความเข้มข้นของ HCl ด้วย NaOH", "open": true}, {"id": "buffer", "title": "Buffer Lab", "desc": "เติมกรดหรือเบส แล้ว pH เปลี่ยนอย่างไร", "open": true}], "version": "20261224213824"});
+list({"labs": [{"id": "salt", "title": "Salt Lab", "desc": "สารละลายเกลือเป็นกรด กลาง หรือเบส", "open": true}, {"id": "ph-meter", "title": "pH Meter Lab", "desc": "ปรับเทียบ ล้างหัววัด แล้ววัด pH", "open": true}, {"id": "titration", "title": "Titration Lab", "desc": "หาความเข้มข้นของ HCl ด้วย NaOH", "open": true}, {"id": "buffer", "title": "Buffer Lab", "desc": "เติมกรดหรือเบส แล้ว pH เปลี่ยนอย่างไร", "open": true}], "version": "20261224215320"});
 if (location.protocol !== 'file:') fetch('labs.json', { cache: 'no-cache' }).then(r => r.json()).then(list).catch(() => { });   // a lab that was just unlocked shows at once
 </script>
 </body>
