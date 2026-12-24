@@ -1,21 +1,9 @@
 {
  "labs": [
   {
-   "id": "conductivity",
-   "title": "Conductivity Lab",
-   "desc": "สารละลายใดนำไฟฟ้าได้ดี",
-   "open": true
-  },
-  {
    "id": "salt",
    "title": "Salt Lab",
    "desc": "สารละลายเกลือเป็นกรด กลาง หรือเบส",
-   "open": true
-  },
-  {
-   "id": "indicator",
-   "title": "Indicator Lab",
-   "desc": "เติมกรดหรือเบส แล้วดูสมดุลเลื่อน",
    "open": true
   },
   {
@@ -37,5 +25,5 @@
    "open": true
   }
  ],
- "version": "20261224211224"
+ "version": "20261224213824"
 }
