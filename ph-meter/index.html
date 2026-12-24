@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#fdf6e9">
 <title>pH Meter Lab</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 /* shared by the four small labs. Each lab is drawn at a fixed design size (.tall phone upright, .low phone on its side, .wide tablet and computer) and zoomed to fill the screen, so nothing scrolls */
-:root { --ink: #1e2235; --red: #d8322b; --blue: #3466f0; --teal: #17a89a; --sun: #ffc93c; --violet: #6a3fd1; --good: #12814f; --f: 'Prompt', 'Leelawadee UI', 'Thonburi', sans-serif; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+:root { color-scheme: only light; --ink: #1e2235; --red: #d8322b; --blue: #3466f0; --teal: #17a89a; --sun: #ffc93c; --violet: #6a3fd1; --good: #12814f; --f: 'Prompt', 'Leelawadee UI', 'Thonburi', sans-serif; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
 * { box-sizing: border-box; } [hidden] { display: none !important; } ::selection { background: #ffe08a; color: var(--ink); }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #fdf6e9; color: var(--ink); font: 600 16px/1.45 var(--f); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
@@ -20,7 +21,7 @@ sub, sup { font-size: .68em; line-height: 0; }
 #bar :is(a, button) { justify-self: start; height: 36px; padding: 0 13px 1px; border: 2.5px solid var(--ink); border-radius: 18px; background: #fff; color: var(--ink); font: 800 14px/1 var(--f); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } #bar button { justify-self: end; } #bar svg { width: 15px; height: 15px; }
 #bar :is(a, button):active { background: #ffeeb8; }
 #main { position: fixed; left: var(--sl); right: var(--sr); top: calc(48px + var(--st)); bottom: var(--sb); display: grid; place-items: center; overflow: hidden; }
-#lab { flex: none; color: var(--ink); } #lab.still * { transition: none !important; }
+#bar, #main { touch-action: none; } #lab { flex: none; color: var(--ink); } #lab.still * { transition: none !important; }
 .say { background: #fff; border: 4px solid var(--ink); border-radius: 26px; padding: 14px 26px 18px; font: 600 34px/1.4 var(--f); display: grid; align-content: center; transition: background-color .25s; }
 .say h2 { font: 800 28px/1.35 var(--f); color: var(--violet); } .say b { font-weight: 800; } .say.bad { background: #ffe0db; } .say.bad h2 { color: #a81f19; } .say.good { background: #dff5e6; } .say.good h2 { color: #0c6a40; }
 .btn { font: 800 34px/1.2 var(--f); padding: 12px 20px 16px; border: 4px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: 0 6px 0 var(--ink); white-space: nowrap; } .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); } .btn:disabled { opacity: .45; cursor: default; }
@@ -105,18 +106,27 @@ function LAB(host, L, st) {
   const press = t => { const m = t.closest('.mb'); if (m) visit(+m.dataset.i); };
   host.addEventListener('click', e => { press(e.target); e.target.closest('.mb')?.blur(); }); host.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.mb')) { e.preventDefault(); press(e.target); } });
   put(px, G.up); show(st ? S.num : '– –'); table(); if (st && S.say && !/กำลัง|รอให้/.test(S.say[1])) say(...S.say); else first(); cue();
-  return { state: () => { run++; clearTimeout(hint); return S; }, reset: () => { run++; busy = false; Object.assign(S, { cal: false, dirty: null, res: {}, pos: 0 }); put(X(0), G.up); show('– –'); table(); first(); cue(); }, S, get busy() { return busy; } };
+  return { state: () => { run++; clearTimeout(hint); return S; }, reset: () => { run++; busy = false; Object.assign(S, { cal: false, dirty: null, res: {}, pos: 0 }); put(X(0), G.up); show('– –'); table(); first(); cue(); }, S, get done() { return nextI() < 0; }, get busy() { return busy; } };
 }
+LAB.fits = s => !!s.res && 'cal' in s && s.pos >= 0;
 /* layout for the small labs (tall: phone upright, low: phone on its side, wide: computer and tablet, laid out like the teacher's slide): LAB(box, layout, saved) draws the lab and returns { state(), reset() }; turning the phone draws it again with the same state */
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, calmMotion ? Math.min(ms, 30) : ms));
 const box = document.getElementById('lab'), main = document.getElementById('main'), sheet = document.getElementById('sheet');
 let layout = '', lab = null, calm = 0;
-const shape = () => { const w = main.clientWidth, h = main.clientHeight; return w < h ? 'tall' : h < 470 ? 'low' : 'wide'; };
+// the phone may throw the page away while the student is in another app: keep the work of this tab until เริ่มใหม่, or until a finished lab is left by the link
+const KEEP = 'lab1:' + location.pathname; let left = false;
+const keep = () => { if (lab && lab.S && !left) try { sessionStorage.setItem(KEEP, JSON.stringify(lab.S)); } catch (e) { } }, kept = () => { try { const s = JSON.parse(sessionStorage.getItem(KEEP)); return s && LAB.fits(s) ? s : null; } catch (e) { return null; } };
+// a finger that was already down when the phone was turned must not press whatever lies under it now
+const fingers = new Set(); let deaf = false; document.addEventListener('pointerdown', e => { if (e.isPrimary) fingers.clear(); fingers.add(e.pointerId); deaf = false; }, true);
+['pointerup', 'pointercancel'].forEach(v => document.addEventListener(v, e => fingers.delete(e.pointerId), true)); document.addEventListener('click', e => { if (deaf) { deaf = false; e.stopPropagation(); e.preventDefault(); } }, true);
+const shape = () => { const w = main.clientWidth, h = main.clientHeight; return w < h ? 'tall' : h < 470 ? 'low' : w < h * 1.3 ? 'tall' : 'wide'; };   // almost square (a folding phone opened out): the upright layout has the larger letters
 function fit() {
-  const L = shape(); if (L !== layout) { const st = lab && lab.state(); layout = L; const old = document.getElementById('lab'), neu = old.cloneNode(false); neu.className = L; neu.style.zoom = 1; old.replaceWith(neu); lab = LAB(neu, L, st); }
+  const L = shape(); if (L !== layout) { if (fingers.size) deaf = true; const st = lab ? lab.state() : kept(); layout = L; const old = document.getElementById('lab'), neu = old.cloneNode(false); neu.className = L; neu.style.zoom = 1; old.replaceWith(neu); lab = LAB(neu, L, st); }
   const b = document.getElementById('lab'); b.classList.add('still'); clearTimeout(calm); calm = setTimeout(() => b.classList.remove('still'), 120); b.style.zoom = 1; const pad = L === 'wide' ? 28 : 12; b.style.zoom = Math.min((main.clientWidth - pad) / b.offsetWidth, (main.clientHeight - pad) / b.offsetHeight, 1.6).toFixed(4); void b.offsetWidth;   // take the new size now, while nothing may slide
 }
-addEventListener('resize', fit); document.getElementById('bReset').addEventListener('click', e => { sheet.hidden = true; lab.reset(); e.currentTarget.blur(); });
+addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(main); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
+document.querySelector('#bar a').addEventListener('click', () => { if (lab.done) { left = true; try { sessionStorage.removeItem(KEEP); } catch (e) { } } }); addEventListener('pageshow', () => { left = false; });
+ document.getElementById('bReset').addEventListener('click', e => { sheet.hidden = true; lab.reset(); e.currentTarget.blur(); });
 (document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(fit); fit();
 window.__mini = { get lab() { return lab; }, get layout() { return layout; } };
 

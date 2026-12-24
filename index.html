@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <meta name="theme-color" content="#fdf6e9">
 <title>แล็บกรด-เบส</title>
 <meta property="og:title" content="แล็บกรด-เบส">
 <meta property="og:description" content="แล็บจำลองเรื่องกรด-เบส เคมี ม.5 ทำได้บนมือถือ">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
-:root { --ink: #1e2235; --f: 'Prompt', 'Leelawadee UI', 'Thonburi', sans-serif; }
+:root { color-scheme: only light; --ink: #1e2235; --f: 'Prompt', 'Leelawadee UI', 'Thonburi', sans-serif; }
 * { box-sizing: border-box; } ::selection { background: #ffe08a; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } body { margin: 0; background: #fdf6e9; color: var(--ink); font: 600 16px/1.45 var(--f); -webkit-tap-highlight-color: transparent; }
 .ph { display: grid; grid-template-columns: repeat(15, 1fr); height: calc(14px + env(safe-area-inset-top, 0px)); border-bottom: 3px solid var(--ink); }
@@ -40,7 +41,7 @@ function list(d) {
   const h = d.labs.map((l, i) => { const t = `<span><b lang="en">${esc(l.title)}</b><em>${l.open ? esc(l.desc).split(' ').reduce((a, w) => { const z = a.length - 1; if (z >= 0 && (a[z] + w).length < 13) a[z] += ' ' + w; else a.push(w); return a; }, []).map(w => `<span class="nw">${w}</span>`).join(' ') : 'ยังไม่เปิด รอครูเปิดในคาบเรียน'}</em></span>`; return `<li>${l.open ? `<a class="lab" style="--c:${COL[i % 6]}" href="${l.id}/index.html?v=${d.version}"><img src="img/${l.id}.jpg" alt="" width="640" height="360">${t}</a>` : `<div class="lab shut">${t}</div>`}</li>`; }).join('');
   if (h !== was) document.getElementById('list').innerHTML = was = h;
 }
-list({"labs": [{"id": "salt", "title": "Salt Lab", "desc": "สารละลายเกลือเป็นกรด กลาง หรือเบส", "open": true}, {"id": "ph-meter", "title": "pH Meter Lab", "desc": "ปรับเทียบ ล้างหัววัด แล้ววัด pH", "open": true}, {"id": "titration", "title": "Titration Lab", "desc": "หาความเข้มข้นของ HCl ด้วย NaOH", "open": true}, {"id": "buffer", "title": "Buffer Lab", "desc": "เติมกรดหรือเบส แล้ว pH เปลี่ยนอย่างไร", "open": true}], "version": "20261224215320"});
+list({"labs": [{"id": "salt", "title": "Salt Lab", "desc": "สารละลายเกลือเป็นกรด กลาง หรือเบส", "open": true}, {"id": "ph-meter", "title": "pH Meter Lab", "desc": "ปรับเทียบ ล้างหัววัด แล้ววัด pH", "open": true}, {"id": "titration", "title": "Titration Lab", "desc": "หาความเข้มข้นของ HCl ด้วย NaOH", "open": true}, {"id": "buffer", "title": "Buffer Lab", "desc": "เติมกรดหรือเบส แล้ว pH เปลี่ยนอย่างไร", "open": true}], "version": "20261224222100"});
 if (location.protocol !== 'file:') fetch('labs.json', { cache: 'no-cache' }).then(r => r.json()).then(list).catch(() => { });   // a lab that was just unlocked shows at once
 </script>
 </body>
