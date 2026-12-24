@@ -1,0 +1,41 @@
+{
+ "labs": [
+  {
+   "id": "conductivity",
+   "title": "Conductivity Lab",
+   "desc": "สารละลายใดนำไฟฟ้าได้ดี",
+   "open": true
+  },
+  {
+   "id": "salt",
+   "title": "Salt Lab",
+   "desc": "สารละลายเกลือเป็นกรด กลาง หรือเบส",
+   "open": true
+  },
+  {
+   "id": "indicator",
+   "title": "Indicator Lab",
+   "desc": "เติมกรดหรือเบส แล้วดูสมดุลเลื่อน",
+   "open": true
+  },
+  {
+   "id": "ph-meter",
+   "title": "pH Meter Lab",
+   "desc": "ปรับเทียบ ล้างหัววัด แล้ววัด pH",
+   "open": true
+  },
+  {
+   "id": "titration",
+   "title": "Titration Lab",
+   "desc": "หาความเข้มข้นของ HCl ด้วย NaOH",
+   "open": true
+  },
+  {
+   "id": "buffer",
+   "title": "Buffer Lab",
+   "desc": "เติมกรดหรือเบส แล้ว pH เปลี่ยนอย่างไร",
+   "open": true
+  }
+ ],
+ "version": "20261224211224"
+}

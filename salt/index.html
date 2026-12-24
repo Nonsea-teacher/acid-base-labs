@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf6e9">
+<title>Salt Lab</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* shared by the four small labs. Each lab is drawn at a fixed design size (.tall phone upright, .low phone on its side, .wide tablet and computer) and zoomed to fill the screen, so nothing scrolls */
+:root { --ink: #1e2235; --red: #d8322b; --blue: #3466f0; --teal: #17a89a; --sun: #ffc93c; --violet: #6a3fd1; --good: #12814f; --f: 'Prompt', 'Leelawadee UI', 'Thonburi', sans-serif; --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; } [hidden] { display: none !important; } ::selection { background: #ffe08a; color: var(--ink); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #fdf6e9; color: var(--ink); font: 600 16px/1.45 var(--f); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; padding: 0; } p, h1, h2, ol { margin: 0; } .nw { white-space: nowrap; }
+:is(button, a):focus-visible { outline: 4px solid #2f7bff; outline-offset: 3px; }
+sub, sup { font-size: .68em; line-height: 0; }
+#bar { height: calc(48px + var(--st)); padding: var(--st) calc(10px + var(--sr)) 0 calc(10px + var(--sl)); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+#bar h1 { font: 800 18px/1.2 var(--f); white-space: nowrap; } #bar button { justify-self: end; }
+#bar :is(a, button) { justify-self: start; height: 36px; padding: 0 13px 1px; border: 2.5px solid var(--ink); border-radius: 18px; background: #fff; color: var(--ink); font: 800 14px/1 var(--f); text-decoration: none; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } #bar button { justify-self: end; } #bar svg { width: 15px; height: 15px; }
+#bar :is(a, button):active { background: #ffeeb8; }
+#main { position: fixed; left: var(--sl); right: var(--sr); top: calc(48px + var(--st)); bottom: var(--sb); display: grid; place-items: center; overflow: hidden; }
+#lab { flex: none; color: var(--ink); } #lab.still * { transition: none !important; }
+.say { background: #fff; border: 4px solid var(--ink); border-radius: 26px; padding: 14px 26px 18px; font: 600 34px/1.4 var(--f); display: grid; align-content: center; transition: background-color .25s; }
+.say h2 { font: 800 28px/1.35 var(--f); color: var(--violet); } .say b { font-weight: 800; } .say.bad { background: #ffe0db; } .say.bad h2 { color: #a81f19; } .say.good { background: #dff5e6; } .say.good h2 { color: #0c6a40; }
+.btn { font: 800 34px/1.2 var(--f); padding: 12px 20px 16px; border: 4px solid var(--ink); border-radius: 999px; background: #fff; box-shadow: 0 6px 0 var(--ink); white-space: nowrap; } .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); } .btn:disabled { opacity: .45; cursor: default; }
+svg.desk { display: block; font-family: var(--f); touch-action: none; } svg.desk text { fill: var(--ink); }
+.cue { animation: cue 1s ease-in-out infinite alternate; } @keyframes cue { from { opacity: .25; } to { opacity: 1; } }
+#sheet { position: fixed; inset: 0; z-index: 5; background: rgba(20, 24, 42, .5); display: grid; place-items: center; padding: calc(10px + var(--st)) calc(12px + var(--sr)) calc(10px + var(--sb)) calc(12px + var(--sl)); overflow: auto; }
+#sheet > div { width: min(100%, 560px); background: #fff; border: 3px solid var(--ink); border-radius: 24px; padding: 18px 18px 20px; display: grid; gap: 12px; } #sheet h2 { font: 800 24px/1.3 var(--f); }
+#sheet table { width: 100%; border-collapse: collapse; font: 800 17px/1.2 var(--f); } #sheet :is(th, td) { height: 46px; text-align: center; border-bottom: 2px solid #dfe4ee; font-weight: 800; } #sheet thead th { height: 34px; background: #eef2fb; font-size: 15px; } #sheet td { white-space: nowrap; } #sheet td i { display: inline-block; width: 20px; height: 20px; border-radius: 50%; vertical-align: -4px; margin-right: 6px; }
+#sheet .pick { display: inline-flex; gap: 5px; } #sheet .pick button { min-width: 46px; height: 38px; border: 2.5px solid var(--ink); border-radius: 12px; background: #fff; font: 800 15px/1 var(--f); padding: 0 6px 1px; } #sheet .pick button.no { background: #ffe0db; border-color: var(--red); } #sheet .yes { display: inline-block; color: #fff; border-radius: 999px; padding: 2px 16px 5px; }
+#sheet p { font-size: 16px; } #sheet p.note { background: #dff5e6; border-radius: 14px; padding: 10px 14px 12px; } #sheet .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } #sheet .row button { height: 48px; border: 2.5px solid var(--ink); border-radius: 14px; background: #fff; font: 800 16px/1 var(--f); }
+@media (min-width: 900px) and (min-height: 600px) { #bar { height: 64px; padding: 0 22px; } #bar h1 { font-size: 26px; } #bar :is(a, button) { height: 44px; border-radius: 22px; font-size: 18px; padding: 0 20px 1px; } #main { top: 64px; } #sheet > div { width: 720px; padding: 26px 28px 28px; gap: 18px; } #sheet h2 { font-size: 32px; } #sheet table { font-size: 22px; } #sheet :is(th, td) { height: 60px; } #sheet thead th { font-size: 19px; } #sheet .pick button { min-width: 76px; height: 46px; font-size: 19px; } #sheet p { font-size: 20px; } #sheet .row button { height: 56px; font-size: 20px; } }
+@media (max-width: 385px) { #bar { gap: 6px; padding-left: 8px; padding-right: 8px; } #bar h1 { font-size: 16px; } #bar :is(a, button) { font-size: 13px; padding: 0 10px 1px; } #bar a { padding-left: 7px; gap: 3px; } }
+@media (max-width: 350px) { #bar { gap: 4px; } #bar h1 { font-size: 14px; } #bar :is(a, button) { font-size: 12.5px; padding: 0 8px 1px; } #bar a svg { display: none; } #sheet .pick button { min-width: 42px; font-size: 14px; } }
+@media (max-height: 380px) and (orientation: landscape) { #bar { height: 42px; } #bar :is(a, button) { height: 34px; } #main { top: 42px; } #sheet > div { padding: 10px 14px 12px; gap: 7px; } #sheet :is(th, td) { height: 42px; } #sheet thead th { height: 26px; } #sheet .row button { height: 40px; } #sheet h2 { font-size: 19px; } #sheet p { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+#lab { display: grid; gap: 18px; } #lab.tall { width: 700px; } #lab.low { width: 1640px; grid-template-columns: 1130px 1fr; column-gap: 30px; } #lab.wide { width: 1560px; grid-template-columns: 1100px 1fr; column-gap: 30px; }
+#lab:is(.low, .wide) .bench { grid-row: 1 / 3; } #lab:is(.low, .wide) { grid-template-rows: 1fr auto; }
+.bench { background: #fff; border: 4px solid var(--ink); border-radius: 32px; overflow: hidden; } .bench svg { width: 100%; height: auto; }
+.tall .say { font-size: 30px; min-height: 184px; padding: 12px 24px 16px; } .tall .say h2 { font-size: 27px; } .low .say { font-size: 37px; } .low .say h2 { font-size: 33px; } .wide .say { font-size: 36px; } .wide .say h2 { font-size: 32px; }
+.obj, .tube { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; } .tube .sel { fill: none; stroke: var(--red); stroke-width: 5; stroke-dasharray: 16 12; opacity: 0; transition: opacity .2s; } .tube.on .sel { opacity: 1; } .tube .nb { fill: #fff; transition: fill .2s; } .tube.on .nb { fill: var(--red); } svg.desk .tube.on .nt { fill: #fff; }
+.liq { transition: y .5s cubic-bezier(.16, 1, .3, 1), height .5s cubic-bezier(.16, 1, .3, 1), fill .6s; } .heap { transition: opacity .5s; } .cylliq { transition: y .5s, height .5s; } .spill, .warn { transition: opacity .2s; } .spill { animation: drip .45s linear infinite; } @keyframes drip { to { stroke-dashoffset: -34; } }
+.ring { fill: none; stroke: #ffb400; stroke-width: 7; opacity: 0; pointer-events: none; } .hint .ring { animation: cue .8s ease-in-out infinite alternate; } .obj:focus-visible .ring, .tube:focus-visible .sel { opacity: 1; stroke: #2f7bff; }
+.scale { border: 4px solid var(--ink); border-radius: 26px; background: #fff; padding: 12px 16px 16px; } .scale > b { font: 800 26px/1.3 var(--f); display: block; margin: 0 4px 8px; }
+.scale div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; } .low .scale div { grid-template-columns: repeat(5, 1fr); } .low .scale > b, .tall .scale > b { display: none; } .scale button { height: 68px; border: 4px solid transparent; border-radius: 16px; font: 800 30px/1 var(--f); color: var(--ink); } .low .scale button { height: 92px; font-size: 38px; }
+.scale button:disabled { cursor: default; } .scale button.on { border-color: var(--ink); box-shadow: 0 0 0 3px #fff inset; } .scale.off { opacity: .55; }
+
+</style>
+</head>
+<body>
+<header id="bar"><a href="../index.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>แล็บทั้งหมด</a><h1 lang="en">Salt Lab</h1><button type="button" id="bReset">เริ่มใหม่</button></header>
+<main id="main"><div id="lab"></div></main>
+<div id="sheet" hidden></div>
+<script>
+/* activity 10.2, salts in water: wash bottle -> cylinder -> tube, a spoon of salt, stirring rod, universal indicator, then the student matches the colours. Grown from the lab on slide 102 */
+const NS = 'http://www.w3.org/2000/svg', INK = '#1e2235', WATER = '#d6ebff', STREAM = '#7fbfff', CAP = 12, ML = 16;
+const PH = ['#c9252f', '#e8413c', '#f0603a', '#ff8a3d', '#f2c230', '#d4cf3a', '#a8c93a', '#22b573', '#17a89a', '#1592c4', '#2a78e0', '#3466f0', '#5a55e8', '#7b4fe0', '#6a3fc4'];   // pH 4 is yellow, as the teacher's guide reports for NH4Cl
+const SALT = { nacl: 'NaCl', nh4cl: 'NH₄Cl', ac: 'CH₃COONa' }, SHTML = { nacl: 'NaCl', nh4cl: 'NH<sub>4</sub>Cl', ac: 'CH<sub>3</sub>COONa' }, WANT = ['nacl', 'nh4cl', 'ac'];
+const SOL = { nacl: 18, nh4cl: 19, ac: 23 };   // spoons that dissolve in 5 cm³ (spoon no. 1 is about 0.1 g)
+const shade = (p, k = 80) => { const i = Math.min(13, Math.floor(p)), f = Math.round((p - i) * 100); return `color-mix(in srgb, color-mix(in srgb, ${PH[i]} ${100 - f}%, ${PH[i + 1]}) ${k}%, #fff)`; };
+// where everything stands: base = bench line of the bottles, base2 = bench line of the jars
+const GEO = {
+  wide: { W: 1130, HH: 770, base: 740, base2: 740, TOP: 90, H: 290, TX: [420, 590, 760], wash: 90, cyl: 215, ui: 790, rod: 915, waste: 1050, jars: [368, 511, 654], js: 1 },
+  low: { W: 1130, HH: 588, base: 566, base2: 566, TOP: 34, H: 214, TX: [430, 610, 790], wash: 90, cyl: 215, ui: 806, rod: 930, waste: 1055, jars: [362, 511, 660], js: 1.06 },
+  tall: { W: 700, HH: 812, base: 652, base2: 795, TOP: 36, H: 200, TX: [190, 360, 530], wash: 80, cyl: 205, ui: 345, rod: 612, waste: 480, jars: [130, 350, 570], js: 1.27 },
+};
+function LAB(host, L, st) {
+  const G = GEO[L], { W, HH, TOP, H, TX } = G, R = 30, PX = (H - 2) / CAP, D = G.base - 740, tw = L === 'tall' ? 26 : 25;
+  const S = st || {}, fresh = () => { S.t = [0, 1, 2].map(() => ({ w: 0, ui: 0, n: {}, d: {}, st: false })); S.cyl = 0; S.sel = 0; S.rec = [null, null, null]; S.kind = [null, null, null]; S.again = [false, false, false]; }; if (!S.t) fresh();
+  let busy = false, dead = false, drops = 0;
+  const el = (tag, a, p) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const move = (g, tf, ms = 0) => { g.style.transition = ms && !calmMotion ? `transform ${ms}ms cubic-bezier(.3,.7,.2,1)` : 'none'; g.style.transform = tf; return wait(ms); };
+  host.innerHTML = `<div class="say" aria-live="polite"></div><div class="bench"><svg class="desk" viewBox="0 0 ${W} ${HH}" aria-label="โต๊ะทดลอง"></svg></div><div class="scale"><b>แถบสี pH</b><div>${PH.map((c, i) => `<button type="button" data-p="${i}" style="background:${shade(i)}">${i}</button>`).join('')}</div></div>`;
+  const $ = q => host.querySelector(q), svg = $('svg'), scale = $('.scale'); if (L !== 'tall') host.insertBefore($('.bench'), $('.say'));
+  const defs = el('defs', {}, svg); el('path', { d: `M${-R} 0 H${R} V${H} a${R} ${R} 0 0 1 ${-2 * R} 0 Z` }, el('clipPath', { id: 'ct' }, defs));
+  const rb = el('linearGradient', { id: 'rb', x1: 0, x2: 1, y1: 0, y2: 0 }, defs); ['#e8413c', '#f2c230', '#22b573', '#1592c4', '#7b4fe0'].forEach((c, i) => el('stop', { offset: i / 4, 'stop-color': c }, rb));
+  const line = y => el('path', { d: `M10 ${y + 4} Q ${W / 2} ${y - 5} ${W - 10} ${y + 5}`, stroke: INK, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, svg); line(G.base); if (G.base2 !== G.base) line(G.base2);
+  const obj = (a, label, box, extra = {}) => { const g = el('g', { class: 'obj', 'data-a': a, role: 'button', tabindex: 0, 'aria-label': label, ...extra }, svg); el('rect', { x: box[0], y: box[1], width: box[2], height: box[3], fill: 'transparent' }, g); el('rect', { class: 'ring', x: box[0] + 4, y: box[1] + 4, width: box[2] - 8, height: box[3] - 8, rx: 20 }, g); return g; };
+
+  const T = TX.map((x, i) => {
+    const g = el('g', { class: 'tube', 'data-i': i, transform: `translate(${x} ${TOP})`, role: 'button', tabindex: 0, 'aria-label': 'เลือกหลอด ' + (i + 1) }, svg);
+    el('rect', { x: -84, y: -30, width: 168, height: H + R + 146, fill: 'transparent' }, g); el('rect', { class: 'sel', x: -R - 18, y: -20, width: 2 * R + 36, height: H + R + 38, rx: 30 }, g);
+    const ves = el('g', {}, g), cl = el('g', { 'clip-path': 'url(#ct)' }, ves), liq = el('rect', { class: 'liq', x: -R - 4, y: H + R, width: 2 * R + 8, height: 0, fill: WATER }, cl), heap = el('path', { class: 'heap', d: '', fill: '#fff', stroke: INK, 'stroke-width': 3, opacity: 0 }, cl);
+    el('path', { d: `M${-R} 0 V${H} a${R} ${R} 0 0 0 ${2 * R} 0 V0 M${-R - 10} 0 h${2 * R + 20}`, fill: 'none', stroke: INK, 'stroke-width': 6, 'stroke-linecap': 'round' }, ves); el('path', { d: `M${-R + 13} 22 V${H - 6}`, stroke: '#fff', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: .8 }, ves);
+    el('circle', { class: 'nb', cx: 0, cy: H + R + 50, r: 26, stroke: INK, 'stroke-width': 3 }, g); el('text', { class: 'nt', x: 0, y: H + R + 61, 'font-size': 30, 'font-weight': 800, 'text-anchor': 'middle' }, g).textContent = i + 1;
+    const t1 = el('text', { x: 0, y: H + R + 107, 'font-size': tw, 'font-weight': 800, 'text-anchor': 'middle' }, g), pill = el('rect', { x: -52, y: H + R + 115, width: 104, height: 36, rx: 18, opacity: 0 }, g), t2 = el('text', { x: 0, y: H + R + 142, 'font-size': tw, 'font-weight': 800, 'text-anchor': 'middle' }, g);
+    const spill = el('path', { d: `M${-R - 9} 2 V${H + 10} M${R + 9} 2 V${H + 10}`, stroke: STREAM, 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-dasharray': '18 16', fill: 'none', opacity: 0, class: 'spill' }, ves), warn = el('text', { x: R + 14, y: 70, 'font-size': 30, 'font-weight': 800, opacity: 0, class: 'warn' }, g); warn.textContent = 'ล้น'; warn.style.fill = '#d8322b';
+    return { g, ves, liq, heap, t1, t2, pill, spill, warn };
+  });
+
+  const wash = obj('wash', 'กดค้างเพื่อบีบน้ำกลั่นใส่กระบอกตวง', [G.wash - 66, 500 + D, 168, 246]);
+  el('path', { d: `M${G.wash} ${588 + D} V${538 + D} Q${G.wash} ${514 + D} ${G.wash + 24} ${514 + D} H${G.cyl - 18} Q${G.cyl - 6} ${514 + D} ${G.cyl - 4} ${532 + D}`, stroke: INK, 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }, wash);
+  const wb = el('g', {}, wash); wb.style.transformOrigin = `${G.wash}px ${G.base}px`; wb.style.transition = 'transform .25s';
+  el('rect', { x: G.wash - 14, y: 584 + D, width: 28, height: 22, rx: 4, fill: '#3466f0', stroke: INK, 'stroke-width': 4 }, wb); el('path', { d: `M${G.wash - 44} ${G.base} V${636 + D} Q${G.wash - 44} ${606 + D} ${G.wash - 10} ${604 + D} H${G.wash + 10} Q${G.wash + 44} ${606 + D} ${G.wash + 44} ${636 + D} V${G.base} Z`, fill: '#eef6ff', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, wb);
+  el('text', { x: G.wash, y: 690 + D, 'font-size': 24.5, 'font-weight': 800, 'text-anchor': 'middle' }, wb).textContent = 'น้ำกลั่น';
+  const ws = el('path', { d: `M${G.cyl - 4} ${536 + D} Q${G.cyl} ${560 + D} ${G.cyl} ${600 + D}`, stroke: STREAM, 'stroke-width': 7, fill: 'none', 'stroke-linecap': 'round', opacity: 0 }, svg);
+
+  const JW = L === 'tall' ? 74 : 63, sub = t => `<tspan baseline-shift="-16%" font-size="70%">${t}</tspan>`, JF = { nacl: 'NaCl', nh4cl: `NH${sub(4)}Cl`, ac: `CH${sub(3)}COONa` };
+  const JT = G.base2 - 104 * G.js;   // top of a jar
+  G.jars.forEach((x, i) => { const k = WANT[i], z = G.js, g = obj('salt', 'ตักเกลือ ' + SALT[k], [x - (JW + 4) * z, JT - 6, (2 * JW + 8) * z, 112 * z], { 'data-k': k }), q = el('g', { transform: `translate(${x} ${G.base2}) scale(${z})` }, g); el('rect', { x: -JW, y: -84, width: 2 * JW, height: 84, rx: 16, fill: '#fff', stroke: INK, 'stroke-width': 5 }, q); el('rect', { x: -46, y: -100, width: 92, height: 20, rx: 6, fill: '#dfe4ee', stroke: INK, 'stroke-width': 5 }, q); el('text', { x: 0, y: -32, 'font-size': L === 'tall' ? (k === 'ac' ? 25 : 28) : k === 'ac' ? 22 : 25, 'font-weight': 800, 'text-anchor': 'middle' }, q).innerHTML = JF[k]; });
+
+  const dropper = el('g', {}, svg); el('path', { d: 'M-5 0 L-11 -64 H11 L5 0 Z', fill: '#fff', stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round' }, dropper); el('path', { d: 'M-15 -64 Q-15 -104 0 -104 Q15 -104 15 -64 Z', fill: '#e8413c', stroke: INK, 'stroke-width': 4 }, dropper);
+  const drop = el('circle', { cx: 0, cy: 12, r: 8, fill: '#7cc36b', stroke: INK, 'stroke-width': 2, opacity: 0 }, dropper), UIH = `translate(${G.ui}px, ${700 + D}px)`;
+  const ub = obj('ui', 'หยดยูนิเวอร์ซัลอินดิเคเตอร์ 1 หยด', [G.ui - 58, 584 + D, 116, 162]); el('rect', { x: G.ui - 15, y: 642 + D, width: 30, height: 22, rx: 4, fill: '#fff', stroke: INK, 'stroke-width': 4 }, ub); el('rect', { x: G.ui - 44, y: 660 + D, width: 88, height: 80, rx: 16, fill: '#fff', stroke: INK, 'stroke-width': 5 }, ub); el('rect', { x: G.ui - 37, y: 710 + D, width: 74, height: 23, rx: 8, fill: '#7cc36b' }, ub); el('rect', { x: G.ui - 37, y: 669 + D, width: 74, height: 35, rx: 7, fill: 'url(#rb)', stroke: INK, 'stroke-width': 3 }, ub);
+
+  const rod = obj('stir', 'ใช้แท่งแก้วคนหลอดที่เลือก', [-12, -(H + 74), 24, H + 74]); rod.querySelector('.ring').remove(); const RL = H + 70, RH = `translate(${G.rod}px, ${730 + D}px) rotate(12deg)`;
+  el('path', { d: `M0 0 V-${RL}`, stroke: INK, 'stroke-width': 13, 'stroke-linecap': 'round' }, rod); el('path', { d: `M0 0 V-${RL}`, stroke: '#e6f3fb', 'stroke-width': 6, 'stroke-linecap': 'round' }, rod);
+  const spoon = el('g', {}, svg), SH = `translate(${G.rod - 18}px, ${718 + D}px) rotate(-75deg)`; el('path', { d: 'M12 -4 L100 -52', stroke: INK, 'stroke-width': 7, 'stroke-linecap': 'round' }, spoon); el('ellipse', { cx: 0, cy: 0, rx: 18, ry: 10, fill: '#fff', stroke: INK, 'stroke-width': 4 }, spoon); const scoop = el('g', { opacity: 0 }, spoon); [[-11, -14], [-3, -18], [5, -13]].forEach(([x, y]) => el('rect', { x, y, width: 8, height: 8, rx: 2, fill: '#fff', stroke: INK, 'stroke-width': 2 }, scoop));
+  const bk = obj('stir', 'ใช้แท่งแก้วคนหลอดที่เลือก', [G.rod - 60, 640 + D, 120, 106]); el('path', { d: `M${G.rod - 42} ${656 + D} V${726 + D} q0 14 14 14 h56 q14 0 14 -14 V${656 + D}`, fill: '#fff', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, bk); el('path', { d: `M${G.rod - 50} ${656 + D} H${G.rod + 50}`, stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' }, bk); el('text', { x: G.rod, y: 709 + D, 'font-size': 26, 'font-weight': 800, 'text-anchor': 'middle' }, bk).textContent = 'คน';
+
+  const cyl = obj('pour', 'เทน้ำจากกระบอกตวงลงหลอดที่เลือก', [-46, -200, 92, 206]), cl = el('rect', { class: 'cylliq', x: -17, y: -12, width: 34, height: 0, fill: WATER }, cyl), CH = `translate(${G.cyl}px, ${G.base}px) rotate(0deg)`;
+  el('path', { d: 'M-20 -184 V-12 H20 V-184 M-27 -186 H27', fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, cyl); const cs = el('path', { class: 'spill', d: 'M-27 -180 V-16 M27 -180 V-16', stroke: STREAM, 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-dasharray': '18 16', fill: 'none', opacity: 0 }, cyl); el('path', { d: 'M-38 0 H38 L30 -12 H-30 Z', fill: '#fff', stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round' }, cyl);
+  for (let v = 1; v <= 10; v++) el('path', { d: `M${v % 5 ? 8 : -2} ${-12 - v * ML} H20`, stroke: INK, 'stroke-width': v % 5 ? 2 : 3 }, cyl); [5, 10].forEach(v => { el('text', { x: 27, y: -4 - v * ML, 'font-size': 24, 'font-weight': 800 }, cyl).textContent = v; });
+  const read = el('text', { x: G.cyl + 28, y: 698 + D, 'font-size': 26, 'font-weight': 800 }, svg), stream = el('path', { d: '', stroke: STREAM, 'stroke-width': 8, fill: 'none', 'stroke-linecap': 'round', opacity: 0 }, svg);
+  const WT = 612 + D, bin = obj('dump', 'เททิ้ง', [G.waste - 68, WT - 8, 136, 142]), wl = el('rect', { x: G.waste - 50, y: 736 + D, width: 100, height: 0, rx: 8, fill: '#dfe7f0', class: 'cylliq' }, bin); el('path', { d: `M${G.waste - 56} ${WT} V${726 + D} q0 14 14 14 h84 q14 0 14 -14 V${WT} M${G.waste - 64} ${WT} H${G.waste + 64}`, fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, bin); el('rect', { x: G.waste - 44, y: 642 + D, width: 88, height: 46, rx: 9, fill: '#ffe1dc', stroke: INK, 'stroke-width': 3 }, bin); el('text', { x: G.waste, y: 674 + D, 'font-size': 26, 'font-weight': 800, 'text-anchor': 'middle' }, bin).textContent = 'ทิ้ง';
+  let vol = 0; const toWaste = v => { vol += v; const h = Math.min(90, vol * 4); wl.style.y = (736 + D - h) + 'px'; wl.style.height = h + 'px'; };
+  const fall = el('g', { opacity: 0 }, svg); [[-10, 0], [2, -8], [9, 4]].forEach(([x, y]) => el('rect', { x, y, width: 8, height: 8, rx: 2, fill: '#fff', stroke: INK, 'stroke-width': 2 }, fall));
+  const home = () => { move(dropper, UIH); move(rod, RH); move(cyl, CH); move(spoon, SH); T.forEach(e => move(e.ves, 'translate(0px, 0px) rotate(0deg)')); vol = 0; toWaste(0); };
+
+  // pH from the amount dissolved; one spoon in 5 cm³ gives the values of the teacher's guide (NaCl 7, NH4Cl 4, CH3COONa 9)
+  const ph = t => { if (!t.w) return 7; const f = 5 / t.w, a = (t.d.nh4cl || 0) * f, b = (t.d.ac || 0) * f, p = a > 0 && b > 0 ? 7 - .5 * Math.log10(a / b) : a > 0 ? 4 - .5 * Math.log10(a) : b > 0 ? 9 + .5 * Math.log10(b) : 7; return Math.min(14, Math.max(0, p)); };
+  const solid = t => Object.keys(SALT).reduce((u, k) => u + (t.n[k] || 0) - (t.d[k] || 0), 0);
+  const wrong = i => { const t = S.t[i], ks = Object.keys(t.n).filter(k => t.n[k]); if (ks.some(k => k !== WANT[i])) return 'มีเกลือผิดชนิด'; if ((t.n[WANT[i]] || 0) > 1.01) return 'มีเกลือเกิน 1 ช้อน'; if (t.w > 6.5) return 'มีน้ำมากเกินไป'; if (t.ui > 3.5) return 'มีอินดิเคเตอร์เกิน 3 หยด'; return ''; };
+  const step = () => S.t.some(t => t.w < 4.5) ? 1 : S.t.some((t, i) => !(t.d[WANT[i]] > .9)) ? 2 : S.t.some(t => t.ui < 2.5) ? 3 : S.rec.some(r => r === null) || S.again.some(Boolean) ? 4 : 5;
+  const surf = i => TOP + H + R - height(S.t[i]), height = t => t.w ? PX * t.w + 2 * Math.min(t.ui, 3) + 8 : 0;
+  let hint = 0;
+  function cue(on) { host.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); if (!on) return; const n = step(), bad = [0, 1, 2].findIndex(wrong), i = S.sel, t = S.t[i]; let e = null; if (bad >= 0) e = i === bad ? bin : null; else if (n === 1) e = S.cyl > 4.4 ? cyl : wash; else if (n === 2 && t.w) e = !t.n[WANT[i]] ? host.querySelector(`[data-k=${WANT[i]}]`) : solid(t) > .01 ? bk : null; else if (n === 3) e = ub; if (e) e.classList.add('hint'); }
+  function draw() {
+    const n = step(), bad = [0, 1, 2].findIndex(wrong);
+    S.t.forEach((t, i) => { const e = T[i], h = height(t), u = solid(t), s = Math.min(1, t.ui / 3 * 5 / (t.w || 5)); e.liq.style.y = (H + R - h) + 'px'; e.liq.style.height = (h + 2) + 'px'; e.liq.style.fill = !t.ui ? WATER : shade(ph(t), Math.round(30 + 50 * s)); e.heap.style.opacity = u > .01 ? 1 : 0; if (u > .01) e.heap.setAttribute('d', `M${-R} ${H + R} Q0 ${H + R - 30 - 12 * Math.min(5, u)} ${R} ${H + R} Z`);
+      const ks = Object.keys(SALT).filter(k => t.n[k]); const nm = ks.length > 1 ? 'สารปนกัน' : ks.length ? JF[ks[0]] : t.w ? 'น้ำกลั่น' : 'หลอดว่าง'; if (e.nm !== nm) e.t1.innerHTML = e.nm = nm; const r = S.rec[i]; e.pill.setAttribute('opacity', r === null ? 0 : 1); e.pill.style.fill = r === null ? '' : S.again[i] ? '#ffe08a' : '#eef2fb'; e.t2.textContent = r !== null ? 'pH ' + r : u > .01 ? (t.st ? 'ละลายไม่หมด' : t.w ? 'ยังไม่ได้คน' : '') : t.ui && n < 4 ? Math.round(t.ui) + ' หยด' : t.w && n === 1 ? (Math.round(t.w * 10) / 10) + ' cm³' : ''; e.g.classList.toggle('on', i === S.sel); });
+    cl.style.y = (-12 - S.cyl * ML) + 'px'; cl.style.height = (S.cyl * ML) + 'px'; read.textContent = S.cyl > .05 ? S.cyl.toFixed(1) : '';
+    const say = $('.say'), put = (h, x, c = '') => { const q = `<h2>${h}</h2><p>${x}</p>`; say.className = 'say ' + c; if (say.innerHTML !== q) say.innerHTML = q; };
+    if (bad >= 0) put(`หลอด ${bad + 1} ต้องทำใหม่`, `${wrong(bad)} <span class="nw">แตะหลอด ${bad + 1}</span> <span class="nw">แล้วแตะบีกเกอร์<b>ทิ้ง</b></span>`, 'bad');
+    else if (n === 1) put('1/4 ใส่น้ำกลั่น <span class="nw">หลอดละ 5 cm³</span>', S.cyl > 4.4 ? `แตะ<b>กระบอกตวง</b> <span class="nw">เพื่อเทลงหลอด ${S.sel + 1}</span>` : '<b>กดค้าง</b>ที่ขวดน้ำกลั่น <span class="nw">จนได้ 5 cm³</span>');
+    else if (n === 2) put('2/4 ใส่เกลือ <span class="nw">หลอดละ 1 ช้อน</span>', S.t[S.sel].d[WANT[S.sel]] > .9 ? `หลอด ${S.sel + 1} ละลายแล้ว <span class="nw">แตะหลอดที่ยังไม่ได้ใส่เกลือ</span>` : S.t[S.sel].n[WANT[S.sel]] ? `แตะบีกเกอร์<b>คน</b> <span class="nw">เพื่อคนหลอด ${S.sel + 1}</span>` : `แตะขวด <b>${SHTML[WANT[S.sel]]}</b> <span class="nw">เพื่อตักลงหลอด ${S.sel + 1}</span>`);
+    else if (n === 3) put('3/4 หยดอินดิเคเตอร์', 'แตะหลอด แล้วแตะขวด <span class="nw">ยูนิเวอร์ซัลอินดิเคเตอร์</span> <span class="nw"><b>หลอดละ 3 หยด</b></span>');
+    else if (n === 4) put('4/4 เทียบสี', S.again.some(Boolean) && S.rec.every(r => r !== null) ? `ดูสีหลอด ${S.again.map((a, i) => a ? i + 1 : 0).filter(Boolean).join(' และ ')} อีกครั้ง <span class="nw">แล้วเลือกสีที่ใกล้กว่า</span>` : `หลอด ${S.sel + 1} มีสีใกล้เคียงกับ <span class="nw">pH ใด แตะที่แถบสี</span>`, S.again.some(Boolean) && S.rec.every(r => r !== null) ? 'bad' : '');
+    else put('ทำครบแล้ว', 'แตะ<b>แถบสี</b><span class="nw">เพื่อดูตารางผล</span>', 'good');
+    scale.classList.toggle('off', n < 4 || bad >= 0); scale.querySelectorAll('button').forEach((b, k) => { b.disabled = n < 4 || bad >= 0; b.classList.toggle('on', n >= 4 && S.rec[S.sel] === k); });
+    clearTimeout(hint); cue(false); if (!busy) hint = setTimeout(() => !dead && cue(true), n === 1 && !S.t[0].w ? 300 : 3500);
+  }
+
+  // the actions
+  const RATE = 2.6; let hold = null;
+  function holdStart() {
+    if (busy || hold) return; busy = true; draw(); wb.style.transform = 'scale(.86, 1)'; ws.style.transition = 'opacity .15s'; ws.style.opacity = 1; cl.style.transition = 'none'; let last = performance.now(); hold = { raf: 0, pause: 0 };
+    const tick = now => { if (!hold || dead) return; if (hold.pause) { if (now < hold.pause) { last = now; hold.raf = requestAnimationFrame(tick); return; } hold.pause = 0; ws.style.opacity = 1; } const was = S.cyl; S.cyl += RATE * Math.min(100, now - last) / 1000; last = now;
+      if (was < 5 && S.cyl >= 5) { S.cyl = 5; hold.pause = now + 450; ws.style.opacity = 0; read.style.fill = '#0f8a5e'; setTimeout(() => { read.style.fill = ''; }, 900); }   // the flow rests on 5 cm³ so it is easy to stop there
+      const over = S.cyl > 10; if (over) S.cyl = 10; cs.style.opacity = over ? 1 : 0; cl.style.y = (-12 - S.cyl * ML) + 'px'; cl.style.height = (S.cyl * ML) + 'px'; read.textContent = S.cyl.toFixed(1); hold.raf = requestAnimationFrame(tick); };
+    hold.raf = requestAnimationFrame(tick);
+  }
+  function holdEnd() { if (!hold) return; cancelAnimationFrame(hold.raf); hold = null; if (Math.abs(S.cyl - 5) <= .15) S.cyl = 5; wb.style.transform = ''; ws.style.opacity = 0; cs.style.opacity = 0; cl.style.transition = ''; busy = false; draw(); }
+  async function tip(mx, my) { const A = 112, r = A * Math.PI / 180, px = mx - 186 * Math.sin(r), py = my + 186 * Math.cos(r); await move(cyl, `translate(${px}px, ${py}px) rotate(0deg)`, 520); await move(cyl, `translate(${px}px, ${py}px) rotate(${A}deg)`, 380); return `translate(${px}px, ${py}px) rotate(0deg)`; }
+  const ACT = {
+    async pour(i) {
+      if (S.cyl <= .05) return; const mx = TX[i] - 4, my = TOP - 6, up = await tip(mx, my), t = S.t[i], tot = t.w + S.cyl, over = tot > CAP;
+      if (over) { const f = CAP / tot; for (const k in t.d) { const s = (t.n[k] || 0) - t.d[k]; t.d[k] *= f; t.n[k] = t.d[k] + s; } t.ui *= f; t.w = CAP; } else t.w = tot; S.cyl = 0; S.rec[i] = null; S.again[i] = false;
+      stream.setAttribute('d', `M${mx + 2} ${my + 6} L${mx + 4} ${surf(i)}`); stream.style.opacity = 1; draw(); if (over) T[i].spill.style.opacity = T[i].warn.style.opacity = 1;
+      await wait(over ? 1200 : 620); stream.style.opacity = T[i].spill.style.opacity = T[i].warn.style.opacity = 0; if (step() === 1 && !wrong(i)) { const nx = S.t.findIndex(q => q.w < 4.5); if (nx >= 0) S.sel = nx; draw(); }
+      await move(cyl, up, 300); await move(cyl, CH, 460);
+    },
+    async dump(i) {
+      const mx = G.waste - 30, my = WT - 26, out = () => { stream.setAttribute('d', `M${mx + 2} ${my + 6} L${mx + 4} ${720 + D}`); stream.style.opacity = 1; };
+      if (S.cyl > .05 && !wrong(i)) { const up = await tip(mx, my); out(); toWaste(S.cyl); S.cyl = 0; draw(); await wait(600); stream.style.opacity = 0; await move(cyl, up, 300); await move(cyl, CH, 460); return; }
+      const t = S.t[i], e = T[i], dx = mx - TX[i], dy = my - TOP; if (!t.w && !Object.keys(t.n).length) return; svg.appendChild(e.g);
+      await move(e.ves, `translate(${dx}px, ${dy}px) rotate(0deg)`, 560); await move(e.ves, `translate(${dx}px, ${dy}px) rotate(128deg)`, 420); out(); toWaste(t.w); S.t[i] = { w: 0, ui: 0, n: {}, d: {}, st: false }; S.rec[i] = null; S.again[i] = false; draw(); await wait(600); stream.style.opacity = 0; await move(e.ves, `translate(${dx}px, ${dy}px) rotate(0deg)`, 360); await move(e.ves, 'translate(0px, 0px) rotate(0deg)', 520);
+    },
+    async salt(i, k) {
+      const x = G.jars[WANT.indexOf(k)], y = JT; await move(spoon, `translate(${x}px, ${y - 44}px) rotate(0deg)`, 480); await move(spoon, `translate(${x}px, ${y + 6}px) rotate(0deg)`, 220); scoop.setAttribute('opacity', 1); await move(spoon, `translate(${x}px, ${y - 44}px) rotate(0deg)`, 220);
+      await move(spoon, `translate(${TX[i] - 6}px, ${TOP - 20}px) rotate(0deg)`, 520); await move(spoon, `translate(${TX[i] - 6}px, ${TOP - 20}px) rotate(-55deg)`, 240); scoop.setAttribute('opacity', 0); move(fall, `translate(${TX[i]}px, ${TOP - 10}px)`); fall.setAttribute('opacity', 1); await wait(30); await move(fall, `translate(${TX[i]}px, ${TOP + H + R - 24}px)`, 380); fall.setAttribute('opacity', 0);
+      S.t[i].n[k] = (S.t[i].n[k] || 0) + 1; S.t[i].st = false; S.rec[i] = null; S.again[i] = false; draw(); await move(spoon, SH, 520);
+    },
+    async stir(i) {
+      const x = TX[i], hi = TOP - 12, lo = TOP + H + R - 18, at = (y, a) => `translate(${x}px, ${y}px) rotate(${a}deg)`, seg = (tf, ms, e = 'linear') => { rod.style.transition = calmMotion ? 'none' : `transform ${ms}ms ${e}`; rod.style.transform = tf; return wait(ms); }, IN = [[TOP + 20, 40], [TOP + 60, 16], [TOP + 120, 5]];
+      svg.appendChild(rod); await move(rod, `translate(${G.rod}px, ${hi}px) rotate(60deg)`, 480); await move(rod, at(hi, 60), 440); for (const [y, a] of IN) await seg(at(y, a), 120); await move(rod, at(lo, 0), 240);
+      const m0 = lo - TOP, sw = (a, m) => { const r = a * Math.PI / 180; return `translate(${x - m * Math.sin(r)}px, ${TOP + m * Math.cos(r)}px) rotate(${a}deg)`; }; for (const [a, dm] of [[2.6, 0], [-2.6, 12], [2.6, 0], [-2.6, 12], [2.6, 0], [-2.6, 12]]) await seg(sw(a * 1.2, m0 - dm), 170, 'ease-in-out');
+      const t = S.t[i]; if (t.w) { for (const k in t.n) t.d[k] = Math.min(t.n[k], SOL[k] * t.w / 5); t.st = true; } if (step() === 2 && !wrong(i)) { const nx = S.t.findIndex((q, j) => !(q.d[WANT[j]] > .9)); if (nx >= 0) S.sel = nx; } else if (step() === 3) S.sel = 0; draw();
+      await seg(at(lo, 0), 140, 'ease-in-out'); await seg(at(...IN[2]), 200); for (const [y, a] of [IN[1], IN[0], [hi, 60]]) await seg(at(y, a), 120); await move(rod, `translate(${G.rod}px, ${hi}px) rotate(60deg)`, 440); await move(rod, RH, 480); svg.insertBefore(rod, spoon);
+    },
+    async ui(i) {
+      svg.appendChild(dropper); drops = 1;
+      do { await move(dropper, `translate(${TX[i]}px, ${TOP - 20}px)`, 380); drop.style.transition = 'none'; drop.style.transform = 'translateY(0)'; drop.setAttribute('opacity', 1); await wait(40); drop.style.transition = 'transform .28s cubic-bezier(.55,0,1,.45)'; drop.style.transform = `translateY(${Math.max(30, surf(i) - (TOP - 20) - 12)}px)`; await wait(300); drop.setAttribute('opacity', 0); if (dead) return; S.t[i].ui++; S.rec[i] = null; S.again[i] = false; drops--; draw(); await wait(120); } while (drops > 0 && S.t[i].ui < 6);
+      if (step() === 3 && S.t[i].ui >= 3 && !wrong(i)) { S.sel = S.t.findIndex(t => t.ui < 2.5); } else if (step() === 4) S.sel = 0; draw(); await move(dropper, UIH, 420); svg.insertBefore(dropper, ub);
+    },
+  };
+  async function run(a, ...args) { busy = a; draw(); await ACT[a](...args); if (dead) return; busy = false; draw(); }
+
+  function mark(p) {   // the student says which colour the chosen tube is closest to
+    const i = S.sel; S.rec[i] = p; S.again[i] = false; let nx = S.rec.findIndex(r => r === null);
+    if (nx < 0) { S.again = S.rec.map((r, j) => Math.abs(r - ph(S.t[j])) > (j ? 1.05 : .6)); nx = S.again.findIndex(Boolean); }
+    draw(); if (nx >= 0) setTimeout(() => { if (!dead && !busy) { S.sel = nx; draw(); } }, 650); else setTimeout(() => !dead && report(), 800);
+  }
+  const KIND = [['กรด', '#d8322b'], ['กลาง', '#12814f'], ['เบส', '#2c5be0']], truth = ['กลาง', 'กรด', 'เบส'];
+  function report() {
+    const done = S.kind.every(Boolean); sheet.hidden = false;
+    sheet.innerHTML = `<div role="dialog" aria-label="ผลการทดลอง"><h2>ผลการทดลอง</h2><table><thead><tr><th>หลอด</th><th>เกลือ</th><th>pH</th><th>สมบัติ</th></tr></thead><tbody>${WANT.map((k, i) => `<tr><td>${i + 1}</td><td>${SHTML[k]}</td><td><i style="background:${shade(S.rec[i])}"></i>${S.rec[i]}</td><td>${S.kind[i] ? `<span class="yes" style="background:${KIND.find(q => q[0] === S.kind[i])[1]}">${S.kind[i]}</span>` : `<span class="pick">${KIND.map(q => `<button type="button" data-i="${i}" data-v="${q[0]}">${q[0]}</button>`).join('')}</span>`}</td></tr>`).join('')}</tbody></table>${done ? '<p class="note">สารละลายเกลืออาจเป็น<b class="nw">กลาง กรด หรือเบส</b></p>' : '<p>เลือกสมบัติของสารละลายแต่ละหลอด</p>'}<div class="row"><button type="button" data-x="close">กลับไปที่โต๊ะ</button><button type="button" data-x="new">เริ่มใหม่หมด</button></div></div>`;
+  }
+  sheet.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.x === 'close') sheet.hidden = true; else if (b.dataset.x === 'new') { sheet.hidden = true; api.reset(); } else { const i = +b.dataset.i; if (b.dataset.v === truth[i]) { S.kind[i] = truth[i]; report(); } else b.classList.add('no'); } };
+
+  function press(t, key) {
+    const tb = t.closest('.tube'), ob = t.closest('.obj'), pb = t.closest('[data-p]');
+    if (pb) { if (step() >= 4 && !busy) { if (step() === 5) report(); else mark(+pb.dataset.p); } return; }
+    if (tb) { if (!busy) { S.sel = +tb.dataset.i; draw(); } return; } if (!ob) return; const a = ob.dataset.a;
+    if (a === 'wash') { if (key && !busy) { S.cyl = Math.min(10, S.cyl + 1); draw(); } return; }
+    if (busy) { if (a === 'ui' && busy === 'ui' && S.t[S.sel].ui + drops < 3) drops++; return; } run(a, S.sel, ob.dataset.k);
+  }
+  host.addEventListener('click', e => { press(e.target); e.target.closest('button, .obj, .tube')?.blur(); });
+  host.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.tube, .obj')) { e.preventDefault(); press(e.target, true); } });
+  wash.addEventListener('pointerdown', e => { if (busy) return; e.preventDefault(); try { wash.setPointerCapture(e.pointerId); } catch (x) { } holdStart(); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(v => wash.addEventListener(v, holdEnd)); host.addEventListener('contextmenu', e => e.preventDefault());
+  home(); draw();
+  const api = { state: () => { if (hold) holdEnd(); dead = true; clearTimeout(hint); return S; }, reset: () => { if (busy) { dead = true; fresh(); layout = ''; lab = { state: () => S }; fit(); return; } fresh(); home(); draw(); }, S, ph, step, wrong, report, draw, get busy() { return busy; } };
+  return api;
+}
+/* layout for the small labs: LAB(box, layout, saved) draws the lab and returns { state(), reset() }; turning the phone draws it again with the same state */
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, calmMotion ? Math.min(ms, 30) : ms));
+const box = document.getElementById('lab'), main = document.getElementById('main'), sheet = document.getElementById('sheet');
+let layout = '', lab = null, calm = 0;
+const shape = () => { const r = main.clientWidth / main.clientHeight; return r < 1 ? 'tall' : r > 1.9 ? 'low' : 'wide'; };
+function fit() {
+  const L = shape(); if (L !== layout) { const st = lab && lab.state(); layout = L; const old = document.getElementById('lab'), neu = old.cloneNode(false); neu.className = L; neu.style.zoom = 1; old.replaceWith(neu); lab = LAB(neu, L, st); }
+  const b = document.getElementById('lab'); b.classList.add('still'); clearTimeout(calm); calm = setTimeout(() => b.classList.remove('still'), 120); b.style.zoom = 1; const pad = L === 'wide' ? 28 : 12; b.style.zoom = Math.min((main.clientWidth - pad) / b.offsetWidth, (main.clientHeight - pad) / b.offsetHeight, 1.6).toFixed(4); void b.offsetWidth;   // take the new size now, while nothing may slide
+}
+addEventListener('resize', fit); document.getElementById('bReset').addEventListener('click', e => { sheet.hidden = true; lab.reset(); e.currentTarget.blur(); });
+(document.fonts ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]) : Promise.resolve()).then(fit); fit();
+window.__mini = { get lab() { return lab; }, get layout() { return layout; } };
+
+</script>
+</body>
+</html>
